@@ -57,7 +57,7 @@ const WEBHOOK_URL='https://sherkat1406.app.n8n.cloud/webhook/0ec16fbb-33bf-4af2-
 // n8n GET Webhook endpoint for status lookup. Set to the active Production URL; blank disables polling.
 // Example flow: GET ?requestId=... -> Google Sheets lookup by requestId -> Respond JSON {status, managerComment, decisionAt}.
 const LEAVE_STATUS_URL=''; // Configure your n8n status-query URL here; do not change the existing leave-submit WEBHOOK_URL.
-const OFFICE={latitude:36.424302,longitude:54.967136};const MAX_DISTANCE_METERS=10;const ADDRESS='میدان امام، روبه‌روی بستنی گرین سان (طلاب)، کوچه اول، درب اول دست چپ، ط ۲';
+const OFFICE={latitude:36.4243346,longitude:54.9670605};const MAX_DISTANCE_METERS=30;const ADDRESS='میدان امام، روبه‌روی بستنی گرین سان (طلاب)، کوچه اول، درب اول دست چپ، ط ۲';
 const names={entry:'ثبت ورود',exit:'ثبت خروج'};let selectedAction=null,busy=false;
 const LOCATION_SETUP_KEY='viraLocationSetupComplete';
 const HISTORY_KEY='viraEventHistory.v1';
