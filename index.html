@@ -59,6 +59,10 @@ html,body,.app{background:#F3F5F7}
 
 <div id="home-status" class="status" role="status" aria-live="polite"></div>
 <div class="status-panel"><h2>وضعیت امروز</h2><p id="today-status">هنوز برای امروز رویدادی ثبت نشده است.</p></div>
+  <!-- لاگ‌گیر خطاها و وضعی -->
+<div id="debug-box" style="margin: 15px auto; max-width: 100%; font-size: 11px; background: #1b263b; color: #76c7c0; padding: 10px; border-radius: 12px; direction: ltr; text-align: left; max-height: 120px; overflow-y: auto;">
+  [سیستم آماده است]
+</div>
 </section>
 
 <section id="guide" class="view" aria-labelledby="guide-title"><h2 id="guide-title" class="section-title">راهنمای استفاده</h2><div class="card"><ol class="info-list"><li>در بخش «تنظیمات»، نام و نام خانوادگی خود را وارد و ذخیره کنید.</li><li>در صفحهٔ خانه، روی ثبت ورود یا خروج بزنید و کد متحرک روی مانیتور شرکت را اسکن کنید.</li><li>درخواست مرخصی، دورکاری یا پاره‌وقت را از دکمه‌های مربوطه ارسال کنید.</li><li>وضعیت درخواست‌ها را در بخش گزارش‌ها پیگیری کنید.</li></ol></div></section>
@@ -127,24 +131,49 @@ startLeavePolling();
 window.addEventListener('focus',pollLeaveStatuses);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollLeaveStatuses()});
 
+// تابع ثبت لاگ بصری
+function addLog(msg, isError = false) {
+  const box = $('debug-box');
+  if (box) {
+    const time = new Date().toLocaleTimeString('fa-IR');
+    box.innerHTML += `<div style="color:${isError ? '#ff6b6b' : '#76c7c0'}">[${time}] ${msg}</div>`;
+    box.scrollTop = box.scrollHeight;
+  }
+}
+
+// ثبت خطاهای پیش‌بینی‌نشده جاوااسکریپت روی صفحه
+window.onerror = function(msg, url, line) {
+  addLog(`خطای اسکریپت: ${msg} (خط ${line})`, true);
+};
+
 // اسکنر کیوآر برای ثبت ورود و خروج
 let qrScannerInstance = null;
 
 async function startQrScan(action, statusEl) {
-  if (busy) return;
-  const readerDiv = $('reader');
-  readerDiv.style.display = 'block';
-  message(statusEl, 'در حال باز کردن دوربین... لطفاً کیوآر روی مانیتور شرکت را اسکن کنید.', 'info');
+  addLog('درخواست شروع اسکن برای: ' + action);
 
-  if (!qrScannerInstance) {
-    qrScannerInstance = new Html5Qrcode("reader");
+  // بررسی لود شدن کتابخانه
+  if (typeof Html5Qrcode === 'undefined') {
+    addLog('خطا: کتابخانه اسکنر QR لود نشده است. اینترنت ضعیف یا فیلتر است.', true);
+    message(statusEl, 'کتابخانه اسکنر لود نشد. لطفاً صفحه را مجدداً بارگذاری کنید.', 'error');
+    return;
   }
 
+  const readerDiv = $('reader');
+  readerDiv.style.display = 'block';
+  message(statusEl, 'در حال راه‌اندازی دوربین... لطفاً صبر کنید.', 'info');
+
   try {
+    if (!qrScannerInstance) {
+      qrScannerInstance = new Html5Qrcode("reader");
+    }
+
+    addLog('در حال باز کردن دوربین...');
     await qrScannerInstance.start(
       { facingMode: "environment" },
       { fps: 10, qrbox: { width: 220, height: 220 } },
       async (decodedText) => {
+        addLog('QR با موفقیت خوانده شد');
         try {
           await qrScannerInstance.stop();
         } catch (_) {}
@@ -163,26 +192,34 @@ async function startQrScan(action, statusEl) {
         const attemptId = addEvent(names[action] + ' با اسکن کیوآر', 'working', { detail: 'در حال ارسال به سرور' });
         busy = true;
         message(statusEl, 'کد خوانده شد، در حال ثبت رویداد...', 'info');
+        addLog('در حال ارسال به سرور n8n...');
 
         try {
           await post(payload, statusEl);
+          addLog('پاسخ سرور: موفقیت‌آمیز');
           updateEventStatus(attemptId, 'success', { event: names[action] + ' موفق', detail: 'کد با موفقیت تایید شد' });
           message(statusEl, names[action] + ' شما با موفقیت ثبت شد ✔️', 'success');
           $('today-status').textContent = names[action] + ' · ' + new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }) + ' · موفق';
         } catch (err) {
+          addLog('خطا در پاسخ سرور: ' + err.message, true);
           updateEventStatus(attemptId, 'error', { event: names[action] + ' ناموفق', detail: err.message });
-          message(statusEl, 'خطا در ثبت: کد منقضی شده یا اتصال ناموفق است.', 'error');
+          message(statusEl, 'خطا در ثبت: ' + err.message, 'error');
         } finally {
           busy = false;
         }
       },
-      () => {}
+      (scanError) => {
+        // در حین جستجوی مداوم فریم‌ها، ارورهای عادی ثبت نمی‌شوند تا لاگ پر نشود
+      }
     );
+    addLog('دوربین با موفقیت فعال شد');
   } catch (err) {
     readerDiv.style.display = 'none';
-    message(statusEl, 'دسترسی به دوربین داده نشد یا دستگاه دوربین ندارد.', 'error');
+    addLog('خطای باز کردن دوربین: ' + err, true);
+    message(statusEl, 'دسترسی به دوربین داده نشد یا دستگاه دوربین را قفل کرده است.', 'error');
   }
 }
+
 
 attendanceButtons.forEach(b => b.addEventListener('click', () => {
   const action = b.dataset.attendance;
