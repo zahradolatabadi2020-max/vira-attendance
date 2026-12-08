@@ -150,30 +150,39 @@ window.onerror = function(msg, url, line) {
 let qrScannerInstance = null;
 
 async function startQrScan(action, statusEl) {
-  addLog('درخواست شروع اسکن برای: ' + action);
+  if (busy) return;
 
-  // بررسی لود شدن کتابخانه
   if (typeof Html5Qrcode === 'undefined') {
-    addLog('خطا: کتابخانه اسکنر QR لود نشده است. اینترنت ضعیف یا فیلتر است.', true);
-    message(statusEl, 'کتابخانه اسکنر لود نشد. لطفاً صفحه را مجدداً بارگذاری کنید.', 'error');
+    message(statusEl, 'کتابخانه اسکنر لود نشد. لطفاً صفحه را رفرش کنید.', 'error');
     return;
   }
 
   const readerDiv = $('reader');
   readerDiv.style.display = 'block';
-  message(statusEl, 'در حال راه‌اندازی دوربین... لطفاً صبر کنید.', 'info');
+  message(statusEl, 'دوربین فعال شد. لطفاً کیوآر مانیتور را داخل کادر نگه دارید...', 'info');
 
   try {
     if (!qrScannerInstance) {
       qrScannerInstance = new Html5Qrcode("reader");
     }
 
-    addLog('در حال باز کردن دوربین...');
+    // تنظیمات بهینه برای خواندن سریع روی آیفون و مانیتور
+    const config = {
+      fps: 15,
+      qrbox: function(viewfinderWidth, viewfinderHeight) {
+        // اختصاص ۷۰ درصد کادر برای اسکن راحت‌تر
+        const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+        const edge = Math.floor(minEdge * 0.75);
+        return { width: edge, height: edge };
+      },
+      aspectRatio: 1.0
+    };
+
     await qrScannerInstance.start(
       { facingMode: "environment" },
-      { fps: 10, qrbox: { width: 220, height: 220 } },
+      config,
       async (decodedText) => {
-        addLog('QR با موفقیت خوانده شد');
+        // به محض خواندن، دوربین بسته شود
         try {
           await qrScannerInstance.stop();
         } catch (_) {}
@@ -191,32 +200,27 @@ async function startQrScan(action, statusEl) {
 
         const attemptId = addEvent(names[action] + ' با اسکن کیوآر', 'working', { detail: 'در حال ارسال به سرور' });
         busy = true;
-        message(statusEl, 'کد خوانده شد، در حال ثبت رویداد...', 'info');
-        addLog('در حال ارسال به سرور n8n...');
+        message(statusEl, 'کیوآر تایید شد، در حال ثبت رویداد...', 'info');
 
         try {
           await post(payload, statusEl);
-          addLog('پاسخ سرور: موفقیت‌آمیز');
           updateEventStatus(attemptId, 'success', { event: names[action] + ' موفق', detail: 'کد با موفقیت تایید شد' });
           message(statusEl, names[action] + ' شما با موفقیت ثبت شد ✔️', 'success');
           $('today-status').textContent = names[action] + ' · ' + new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }) + ' · موفق';
         } catch (err) {
-          addLog('خطا در پاسخ سرور: ' + err.message, true);
           updateEventStatus(attemptId, 'error', { event: names[action] + ' ناموفق', detail: err.message });
           message(statusEl, 'خطا در ثبت: ' + err.message, 'error');
         } finally {
           busy = false;
         }
       },
-      (scanError) => {
-        // در حین جستجوی مداوم فریم‌ها، ارورهای عادی ثبت نمی‌شوند تا لاگ پر نشود
+      (errorMessage) => {
+        // در حین جستجوی مداوم خطا لاگ نمی‌شود
       }
     );
-    addLog('دوربین با موفقیت فعال شد');
   } catch (err) {
     readerDiv.style.display = 'none';
-    addLog('خطای باز کردن دوربین: ' + err, true);
-    message(statusEl, 'دسترسی به دوربین داده نشد یا دستگاه دوربین را قفل کرده است.', 'error');
+    message(statusEl, 'دسترسی به دوربین داده نشد یا دستگاه دوربین ندارد.', 'error');
   }
 }
 
