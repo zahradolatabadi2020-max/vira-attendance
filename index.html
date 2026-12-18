@@ -330,7 +330,7 @@ async function post(payload,statusEl){
     if(!response.ok) throw new Error('HTTP '+response.status);
     return response;
   }catch(err){
-    if(err.message==='Failed to fetch'){ // اینترنت هست ولی سرور جواب نداد / قطع شد
+    if(err.name==='TypeError' || /Failed to fetch|NetworkError|Load failed/i.test(err.message)){
       const n=queuePayload(payload);
       const e=new Error('QUEUED_OFFLINE'); e.queuedCount=n; throw e;
     }
