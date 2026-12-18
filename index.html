@@ -325,18 +325,11 @@ async function post(payload,statusEl){
     e.queuedCount=n;
     throw e;
   }
-  try{
-    const response=await fetch(WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-    if(!response.ok) throw new Error('HTTP '+response.status);
-    return response;
-  }catch(err){
-    if(err.name==='TypeError' || /Failed to fetch|NetworkError|Load failed/i.test(err.message)){
-      const n=queuePayload(payload);
-      const e=new Error('QUEUED_OFFLINE'); e.queuedCount=n; throw e;
-    }
-    throw err;
-  }
+  const response=await fetch(WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  if(!response.ok) throw new Error('HTTP '+response.status);
+  return response;
 }
+
 
 
 $('leave-form').addEventListener('submit',async e=>{e.preventDefault();clearMessage($('leave-status'));const person=readProfile();if(!person.firstName||!person.lastName){message($('leave-status'),'برای ارسال درخواست، ابتدا در تنظیمات نام و نام خانوادگی را ذخیره کنید.','error');view('settings');return}const fromDate=$('from-date').value,toDate=$('to-date').value,reason=$('reason').value.trim();if(!fromDate||!toDate||!reason){message($('leave-status'),'لطفاً تاریخ شروع، تاریخ پایان و دلیل مرخصی را تکمیل کنید.','error');return}if(toDate<fromDate){message($('leave-status'),'تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.','error');return}const requestId=crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random();const btn=$('leave-submit');btn.disabled=true;const payload={requestId,firstName:person.firstName,lastName:person.lastName,employee:person.firstName+' '+person.lastName,action:'leave_request',fromDate,toDate,reason,submittedAt:new Date().toISOString(),status:'pending'};try{await post(payload,$('leave-status'));addEvent('درخواست مرخصی ارسال شد','pending',{requestId,fromDate,toDate})
