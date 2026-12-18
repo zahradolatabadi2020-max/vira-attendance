@@ -200,10 +200,18 @@ async function startQrScan(action, statusEl) {
           updateEventStatus(attemptId, 'success', { event: names[action] + ' موفق', detail: 'کد با موفقیت تایید شد' });
           message(statusEl, names[action] + ' شما با موفقیت ثبت شد ✔️', 'success');
           $('today-status').textContent = names[action] + ' · ' + new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }) + ' · موفق';
-        } catch (err) {
-          addLog('خطا در پاسخ سرور: ' + err.message, true);
-          updateEventStatus(attemptId, 'error', { event: names[action] + ' ناموفق', detail: err.message });
-          message(statusEl, 'خطا در ثبت: ' + err.message, 'error');
+        
+         } catch (err) {
+  if(err.message==='QUEUED_OFFLINE'){
+    updateEventStatus(attemptId,'pending',{event:names[action]+' آفلاین ذخیره شد',detail:'وقتی اینترنت برگردد خودکار ارسال می‌شود'});
+    message(statusEl,'اینترنت قطع است؛ ثبت در گوشی ذخیره شد و پس از اتصال خودکار ارسال می‌شود.','success');
+  }else{
+    addLog('خطا در پاسخ سرور: ' + err.message, true);
+    updateEventStatus(attemptId, 'error', { event: names[action] + ' ناموفق', detail: err.message });
+    message(statusEl, 'خطا در ثبت: ' + err.message, 'error');
+  }
+}
+
         } finally {
           busy = false;
         }
@@ -242,17 +250,105 @@ document.querySelectorAll('[data-request]').forEach(button=>button.addEventListe
 $('request-close').addEventListener('click',()=>{if($('request-dialog').open)$('request-dialog').close()});
 $('request-dialog').addEventListener('click',e=>{if(e.target===$('request-dialog'))$('request-dialog').close()});
 
-$('request-form').addEventListener('submit',async e=>{e.preventDefault();const meta=requestMeta[activeRequestType];if(!meta)return;const person=readProfile();if(!person.firstName||!person.lastName){message($('request-status'),'برای ارسال درخواست، ابتدا در تنظیمات نام و نام خانوادگی را ذخیره کنید.','error');return}const btn=$('request-submit'),date=$('request-date').value,detail=$('request-detail').value.trim();if(!date||!detail){message($('request-status'),'لطفاً تاریخ و توضیحات را تکمیل کنید.','error');return}btn.disabled=true;const requestId=crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random();const payload={requestId,firstName:person.firstName,lastName:person.lastName,employee:person.firstName+' '+person.lastName,action:meta.action,requestDate:date,detail,submittedAt:new Date().toISOString()};
-try{await post(payload,$('request-status'));addEvent(meta.title+' ارسال شد','pending',{requestId,detail:date+' · '+detail})
-;message($('request-status'),'درخواست به سامانه ارسال شد و در انتظار بررسی است.','success');$('today-status').textContent=meta.title+' برای '+date+' ارسال شد و در انتظار بررسی است.'}catch(err){addEvent(meta.title+'؛ ارسال ناموفق','error',{requestId,detail:err.message})
-;message($('request-status'),err.message==='Failed to fetch'?'ارسال انجام نشد؛ اتصال اینترنت را بررسی کنید.':'ارسال درخواست ناموفق بود: '+err.message,'error')}finally{btn.disabled=false}});
+$('request-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const meta=requestMeta[activeRequestType]; if(!meta)return;
+  const person=readProfile();
+  if(!person.firstName||!person.lastName){message($('request-status'),'برای ارسال درخواست، ابتدا در تنظیمات نام و نام خانوادگی را ذخیره کنید.','error');return}
+  const btn=$('request-submit'),date=$('request-date').value,detail=$('request-detail').value.trim();
+  if(!date||!detail){message($('request-status'),'لطفاً تاریخ و توضیحات را تکمیل کنید.','error');return}
+  btn.disabled=true;
+  const requestId=crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random();
+  const payload={requestId,firstName:person.firstName,lastName:person.lastName,employee:person.firstName+' '+person.lastName,action:meta.action,requestDate:date,detail,submittedAt:new Date().toISOString()};
+  try{
+    await post(payload,$('request-status'));
+    addEvent(meta.title+' ارسال شد','pending',{requestId,detail:date+' · '+detail});
+    message($('request-status'),'درخواست به سامانه ارسال شد و در انتظار بررسی است.','success');
+    $('today-status').textContent=meta.title+' برای '+date+' ارسال شد و در انتظار بررسی است.';
+  }catch(err){
+    if(err.message==='QUEUED_OFFLINE'){
+      addEvent(meta.title+'؛ آفلاین ذخیره شد','pending',{requestId,detail:date+' · '+detail});
+      message($('request-status'),'اینترنت قطع است؛ درخواست در گوشی ذخیره شد و پس از اتصال خودکار ارسال می‌شود.','success');
+    }else{
+      addEvent(meta.title+'؛ ارسال ناموفق','error',{requestId,detail:err.message});
+      message($('request-status'),err.message==='Failed to fetch'?'ارسال انجام نشد؛ اتصال اینترنت را بررسی کنید.':'ارسال درخواست ناموفق بود: '+err.message,'error');
+    }
+  }finally{btn.disabled=false}
+});
+
+ 
 
 $('profile-form').addEventListener('submit',e=>{e.preventDefault();const first=$('first-name').value.trim(),last=$('last-name').value.trim();if(!first||!last){message($('profile-status'),'لطفاً نام و نام خانوادگی را وارد کنید.','error');return}try{persistProfile(first,last);message($('profile-status'),'نام و نام خانوادگی روی این دستگاه ذخیره شد.','success')}catch(_){message($('profile-status'),'ذخیره در این مرورگر ممکن نیست.','error')}});
+const OUTBOX_KEY='viraOutbox.v1';
+function readOutbox(){try{const x=JSON.parse(localStorage.getItem(OUTBOX_KEY)||'[]');return Array.isArray(x)?x:[]}catch(_){return[]}}
+function saveOutbox(q){try{localStorage.setItem(OUTBOX_KEY,JSON.stringify(q))}catch(_){}}
+function queuePayload(payload){
+  const q=readOutbox();
+  // جلوگیری از ارسال تکراری
+  const key=payload.requestId || payload.timestamp || (payload.action+payload.detail+payload.submittedAt);
+  if(!q.some(x=>x.key===key)){
+    q.push({key,payload,queuedAt:new Date().toISOString(),attempts:0});
+    saveOutbox(q);
+  }
+  return q.length;
+}
+async function flushOutbox(){
+  if(!navigator.onLine) return;
+  let q=readOutbox();
+  if(!q.length) return;
+  const remaining=[];
+  for(const item of q){
+    try{
+      const r=await fetch(WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(item.payload)});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      // ارسال شد؛ اگر مرخصی/درخواست بود وضعیتش را در گزارش «ارسال شد» کن
+      if(item.payload.requestId){
+        const ev=readHistory().find(x=>x.requestId===item.payload.requestId);
+        if(ev) updateEventStatus(ev.id,'pending',{detail:'ارسال آفلاین پس از اتصال انجام شد'});
+      }
+    }catch(_){
+      item.attempts++;
+      if(item.attempts<10) remaining.push(item); // تا ۱۰ بار تلاش، بعد دور ریخته می‌شود
+    }
+  }
+  saveOutbox(remaining);
+  if(remaining.length<q.length) renderReports();
+}
+window.addEventListener('online',flushOutbox);
+setInterval(flushOutbox,30000); // هر ۳۰ ثانیه هم تلاش کن
+document.addEventListener('DOMContentLoaded',flushOutbox);
 
-async function post(payload,statusEl){const response=await fetch(WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});if(!response.ok)throw new Error('HTTP '+response.status);return response}
+async function post(payload,statusEl){
+  if(!navigator.onLine){
+    const n=queuePayload(payload);
+    const e=new Error('QUEUED_OFFLINE');
+    e.queuedCount=n;
+    throw e;
+  }
+  try{
+    const response=await fetch(WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    if(!response.ok) throw new Error('HTTP '+response.status);
+    return response;
+  }catch(err){
+    if(err.message==='Failed to fetch'){ // اینترنت هست ولی سرور جواب نداد / قطع شد
+      const n=queuePayload(payload);
+      const e=new Error('QUEUED_OFFLINE'); e.queuedCount=n; throw e;
+    }
+    throw err;
+  }
+}
+
 
 $('leave-form').addEventListener('submit',async e=>{e.preventDefault();clearMessage($('leave-status'));const person=readProfile();if(!person.firstName||!person.lastName){message($('leave-status'),'برای ارسال درخواست، ابتدا در تنظیمات نام و نام خانوادگی را ذخیره کنید.','error');view('settings');return}const fromDate=$('from-date').value,toDate=$('to-date').value,reason=$('reason').value.trim();if(!fromDate||!toDate||!reason){message($('leave-status'),'لطفاً تاریخ شروع، تاریخ پایان و دلیل مرخصی را تکمیل کنید.','error');return}if(toDate<fromDate){message($('leave-status'),'تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.','error');return}const requestId=crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random();const btn=$('leave-submit');btn.disabled=true;const payload={requestId,firstName:person.firstName,lastName:person.lastName,employee:person.firstName+' '+person.lastName,action:'leave_request',fromDate,toDate,reason,submittedAt:new Date().toISOString(),status:'pending'};try{await post(payload,$('leave-status'));addEvent('درخواست مرخصی ارسال شد','pending',{requestId,fromDate,toDate})
-;message($('leave-status'),'درخواست مرخصی به سامانه ارسال شد و در انتظار تایید است.','success');$('today-status').textContent='درخواست مرخصی از '+fromDate+' تا '+toDate+' در انتظار تایید است.'}catch(err){addEvent('درخواست مرخصی؛ ارسال ناموفق','error',{requestId,fromDate,toDate,detail:err.message});message($('leave-status'),err.message==='Failed to fetch'?'ارسال درخواست انجام نشد؛ اتصال اینترنت را بررسی کنید.':'ارسال درخواست ناموفق بود: '+err.message,'error')}finally{btn.disabled=false}})
+;message($('leave-status'),'درخواست مرخصی به سامانه ارسال شد و در انتظار تایید است.','success');$('today-status').textContent='درخواست مرخصی از '+fromDate+' تا '+toDate+' در انتظار تایید است.'}catch(err){
+  if(err.message==='QUEUED_OFFLINE'){
+    addEvent('درخواست مرخصی؛ آفلاین ذخیره شد','pending',{requestId,fromDate,toDate,detail:'در انتظار ارسال پس از اتصال'});
+    message($('leave-status'),'اینترنت قطع است؛ درخواست در گوشی ذخیره شد و پس از اتصال خودکار ارسال می‌شود.','success');
+  }else{
+    addEvent('درخواست مرخصی؛ ارسال ناموفق','error',{requestId,fromDate,toDate,detail:err.message});
+    message($('leave-status'),err.message==='Failed to fetch'?'ارسال درخواست انجام نشد؛ اتصال اینترنت را بررسی کنید.':'ارسال درخواست ناموفق بود: '+err.message,'error');
+  }
+}finally{btn.disabled=false}})
 })();
 </script>
 
