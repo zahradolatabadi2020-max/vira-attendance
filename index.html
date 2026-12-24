@@ -44,6 +44,56 @@ html,body,.app{background:#F3F5F7}
 <div class="app">
 <header class="hero"><div class="hero-top"><div class="brand"><span class="emblem" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 10h7l9 23 9-23h7L27 39h-7z" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/></svg></span><div><strong>ویرا</strong></div></div><span class="profile-icon" role="img" aria-label="پروفایل"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.3"/><path d="M5.5 20c.4-4 2.7-6 6.5-6s6.1 2 6.5 6"/></svg></span></div><h1>سامانه حضور و غیاب</h1><svg class="hero-wave" viewBox="0 0 560 90" preserveAspectRatio="none" aria-hidden="true"><path fill="#E0B058" d="M0 35C155 92 356 5 560 39v51H0z"/><path fill="#138C88" d="M0 48C175 100 378 20 560 49v41H0z"/><path fill="#F3F5F7" d="M0 61C180 112 374 35 560 59v31H0z"/></svg></header>
 <main class="content">
+  <section id="schedule-form-section" class="view" aria-labelledby="schedule-title">
+  <h2 id="schedule-title" class="section-title">ثبت برنامه یا کار خارج از شرکت</h2>
+  <div class="card">
+    <p class="hint">اگر کار، کلاس یا موردی دارید که مانع حضور تمام‌وقت شما در شرکت می‌شود، جزئیات و مدرک آن را ثبت کنید.</p>
+    <form id="schedule-form">
+      <div class="form-grid">
+        <div class="field full">
+          <label for="sched-type">نوع برنامه / دلیل (مثلاً: امور اداری، پزشک، دانشگاه، شخصی و...)</label>
+          <input id="sched-type" name="schedType" type="text" placeholder="عنوان برنامه یا دلیل عدم حضور" required>
+        </div>
+        <div class="field">
+          <label for="sched-date">تاریخ</label>
+          <input id="sched-date" name="schedDate" type="text" inputmode="none" autocomplete="off" readonly required>
+        </div>
+        <div class="field">
+          <label for="sched-day">روز هفته</label>
+          <input id="sched-day" name="schedDay" type="text" placeholder="مثلاً: شنبه" required>
+        </div>
+        <div class="field">
+          <label for="sched-start-time">ساعت شروع</label>
+          <input id="sched-start-time" name="schedStartTime" type="time" required>
+        </div>
+        <div class="field">
+          <label for="sched-end-time">ساعت پایان</label>
+          <input id="sched-end-time" name="schedEndTime" type="time" required>
+        </div>
+        <div class="field">
+          <label for="sched-start-date">تاریخ شروع دوره (اگر بازه‌ای است)</label>
+          <input id="sched-start-date" name="schedStartDate" type="text" inputmode="none" autocomplete="off" readonly>
+        </div>
+        <div class="field">
+          <label for="sched-end-date">تاریخ پایان دوره (اگر بازه‌ای است)</label>
+          <input id="sched-end-date" name="schedEndDate" type="text" inputmode="none" autocomplete="off" readonly>
+        </div>
+        <div class="field full">
+          <label for="sched-desc">توضیحات تکمیلی</label>
+          <textarea id="sched-desc" name="schedDesc" maxlength="1000" placeholder="جزئیات بیشتر در صورت نیاز..."></textarea>
+        </div>
+        <div class="field full">
+          <label for="sched-file">مدرک (تصویر گواهی، رسید، برنامه یا فایل)</label>
+          <input id="sched-file" name="schedFile" type="file" accept="image/*,.pdf" required>
+        </div>
+      </div>
+      <button id="schedule-submit" class="primary" type="submit">ارسال برنامه و مدرک</button>
+    </form>
+    <div id="schedule-status" class="status" role="status" aria-live="polite"></div>
+    <button id="schedule-back" class="secondary" type="button" style="margin-top: 10px;">بازگشت به خانه</button>
+  </div>
+</section>
+
 <section id="home" class="view active" aria-labelledby="home-title"><h2 id="home-title" class="section-title">خانه</h2>
 <div class="card address"><span class="building-art" aria-hidden="true"><svg viewBox="0 0 80 72"><rect x="6" y="27" width="68" height="45" rx="5" fill="#eaf1f1"/><path d="M18 27V11h44v16" fill="#fff" stroke="#d4dfdf" stroke-width="2"/><path d="M24 17h8v7h-8zm14 0h8v7h-8zm14 0h4v7h-4zM16 36h11v11H16zm19 0h11v11H35zm19 0h11v11H54zM16 54h11v18H16zm19 0h11v11H35zm19 0h11v11H54z" fill="#67aaa3"/><path d="M5 71h70" stroke="#d8b45d" stroke-width="3"/></svg></span><div class="address-text"><strong>نشانی محل کار</strong><p>آدرس: میدان امام، روبه‌روی بستنی گرین سان (طلاب)، کوچه اول، درب اول دست چپ، ط ۲</p></div></div>
 <div class="actions" role="group" aria-label="انتخاب اقدام حضور و غیاب">
@@ -51,6 +101,7 @@ html,body,.app{background:#F3F5F7}
   <button type="button" class="action exit" data-attendance="exit" aria-pressed="false"><b>ثبت خروج</b><small>اسکن کیوآر مانیتور</small></button>
   <button type="button" class="action remote" data-request="remote"><b>کار از راه دور</b><small>ثبت درخواست دورکاری</small></button>
   <button type="button" class="action parttime" data-request="parttime"><b>کار پاره‌وقت</b><small>ثبت درخواست پاره‌وقت</small></button>
+  <button type="button" class="action" id="open-schedule" style="background:#2C3E50; grid-column:1/-1; min-height:62px;"><b>برنامه یا کار خارج از شرکت</b><small>ثبت موانع، امور شخصی، اداری یا دانشگاهی با مدرک</small></button>
   <button type="button" class="action leave" id="open-leave"><b>درخواست مرخصی</b><small>ثبت درخواست با فرم مرخصی</small></button>
 </div>
 
