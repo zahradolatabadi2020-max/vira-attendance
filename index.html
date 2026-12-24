@@ -51,8 +51,8 @@ html,body,.app{background:#F3F5F7}
     <form id="schedule-form">
       <div class="form-grid">
         <div class="field full">
-          <label for="sched-type">نوع برنامه / دلیل (مثلاً: امور اداری، پزشک، دانشگاه، شخصی و...)</label>
-          <input id="sched-type" name="schedType" type="text" placeholder="عنوان برنامه یا دلیل عدم حضور" required>
+          <label for="sched-type">عنوان برتلمه یا دلیل عدم حضور </label>
+          <input id="sched-type" name="schedType" type="text" placeholder=" دلیل عدم حضور" required>
         </div>
         <div class="field">
           <label for="sched-date">تاریخ</label>
@@ -72,11 +72,11 @@ html,body,.app{background:#F3F5F7}
         </div>
         <div class="field">
                   <div class="field">
-          <label for="sched-start-date">تاریخ شروع دوره (اگر بازه‌ای است)</label>
+          <label for="sched-start-date">تاریخ شروع دوره </label>
           <input id="sched-start-date" name="schedStartDate" type="text" inputmode="none" autocomplete="off" readonly placeholder="انتخاب تاریخ شروع">
         </div>
         <div class="field">
-          <label for="sched-end-date">تاریخ پایان دوره (اگر بازه‌ای است)</label>
+          <label for="sched-end-date">تاریخ پایان دوره </label>
           <input id="sched-end-date" name="schedEndDate" type="text" inputmode="none" autocomplete="off" readonly placeholder="انتخاب تاریخ پایان">
         </div>
 
@@ -116,7 +116,7 @@ html,body,.app{background:#F3F5F7}
 
 </section>
 
-<section id="guide" class="view" aria-labelledby="guide-title"><h2 id="guide-title" class="section-title">راهنمای استفاده</h2><div class="card"><ol class="info-list"><li>در بخش تنظیمات، نام و نام خانوادگی خود را وارد و ذخیره کنید.</li><li>در صفحهٔ خانه، روی ثبت ورود یا خروج بزنید و کد متحرک روی مانیتور شرکت را اسکن کنید.</li><li>برای برنامه یا کاری که خارج از شرکت انجام می‌دهید (مانند امور اداری، پزشک، دانشگاه یا امور شخصی)، از صفحه خانه دکمه «برنامه یا کار خارج از شرکت» را بزنید، نوع برنامه، تاریخ و ساعت را مشخص کنید، در صورت بازه‌ای بودن تاریخ شروع و پایان دوره را انتخاب کنید و مدرک مربوطه را بارگذاری و ارسال کنید.<li><li>درخواست مرخصی، دورکاری یا پاره‌وقت را از دکمه‌های مربوطه ارسال کنید.</li><li>وضعیت درخواست‌ها را در بخش گزارش‌ها پیگیری کنید.</li></ol></div></section>
+<section id="guide" class="view" aria-labelledby="guide-title"><h2 id="guide-title" class="section-title">راهنمای استفاده</h2><div class="card"><ol class="info-list"><li>در بخش تنظیمات، نام و نام خانوادگی خود را وارد و ذخیره کنید.</li><li>در صفحهٔ خانه، روی ثبت ورود یا خروج بزنید و کد متحرک روی مانیتور شرکت را اسکن کنید.</li><li>برای برنامه یا کاری که خارج از شرکت انجام می‌دهید (مانند امور اداری، پزشک، دانشگاه یا امور شخصی)، از صفحه خانه دکمه «برنامه یا کار خارج از شرکت» را بزنید، نوع برنامه، تاریخ و ساعت را مشخص کنید، در صورت بازه‌ای بودن تاریخ شروع و پایان دوره را انتخاب کنید و مدرک مربوطه را بارگذاری و ارسال کنید.</li><li>درخواست مرخصی، دورکاری یا پاره‌وقت را از دکمه‌های مربوطه ارسال کنید.</li><li>وضعیت درخواست‌ها را در بخش گزارش‌ها پیگیری کنید.</li></ol></div></section>
 
 <section id="reports" class="view" aria-labelledby="reports-title"><h2 id="reports-title" class="section-title">گزارش‌ها</h2><div class="report-legend" aria-label="راهنمای وضعیت"><span class="legend-item"><i class="legend-dot legend-success"></i>موفق / تاییدشده</span><span class="legend-item"><i class="legend-dot legend-pending"></i>در انتظار تایید</span><span class="legend-item"><i class="legend-dot legend-error"></i>ناموفق / ردشده</span></div><div id="reports-list" class="report-list" aria-live="polite"></div></section>
 
@@ -401,8 +401,8 @@ $('leave-form').addEventListener('submit',async e=>{e.preventDefault();clearMess
     message($('leave-status'),'اینترنت قطع است؛ درخواست مرخصی در گوشی ذخیره شد و پس از اتصال خودکار ارسال می‌شود.','success');
     $('today-status').textContent='درخواست مرخصی از '+fromDate+' تا '+toDate+' آفلاین ذخیره شد و منتظر ارسال است.';
   }else{
-    addEvent('درخواست مرخصی؛ ارسال ناموفق','error',{requestId,fromDate,toDate,detail:err.message});
-    message($('leave-status'),err.message==='Failed to fetch'?'ارسال درخواست انجام نشد؛ اتصال اینترنت را بررسی کنید.':'ارسال درخواست ناموفق بود: '+err.message,'error');
+    addEvent('درخواست مرخصی ارسال ناموفق','error',{requestId,fromDate,toDate,detail:err.message});
+    message($('leave-status'),err.message==='Failed to fetch'?'ارسال درخواست انجام نشد اتصال اینترنت را بررسی کنید.':'ارسال درخواست ناموفق بود: '+err.message,'error');
   }
 }
 finally{btn.disabled=false}})
