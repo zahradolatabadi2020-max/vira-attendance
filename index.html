@@ -291,6 +291,17 @@ attendanceButtons.forEach(b => b.addEventListener('click', () => {
 
 $('open-leave').addEventListener('click',()=>{clearMessage($('leave-status'));view('leave-form-section')});
 $('leave-back').addEventListener('click',()=>view('home'));
+      // --- اتصال دکمه برنامه یا کار خارج از شرکت ---
+$('open-schedule').addEventListener('click', () => {
+  clearMessage($('schedule-status'));
+  view('schedule-form-section');
+});
+
+// --- دکمه بازگشت از فرم برنامه به خانه ---
+$('schedule-back').addEventListener('click', () => {
+  view('home');
+});
+
 
 let activeRequestType=null;
 const requestMeta={remote:{action:'remote_work',title:'درخواست کار از راه دور',hint:'تاریخ و توضیح درخواست دورکاری را وارد کنید.'},parttime:{action:'part_time',title:'درخواست کار پاره‌وقت',hint:'تاریخ و جزئیات ساعات/برنامهٔ پاره‌وقت را وارد کنید.'}};
