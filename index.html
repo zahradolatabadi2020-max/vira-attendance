@@ -56,7 +56,7 @@ html,body,.app{background:#F3F5F7}
         </div>
         <div class="field">
           <label for="sched-date">تاریخ</label>
-          <input id="sched-date" name="schedDate" type="text" inputmode="none" autocomplete="off" readonly required>
+          <input id="sched-date" name="schedDate" type="text" inputmode="none" autocomplete="off" readonly required placeholder="انتخاب تاریخ">
         </div>
         <div class="field">
           <label for="sched-day">روز هفته</label>
@@ -71,13 +71,15 @@ html,body,.app{background:#F3F5F7}
           <input id="sched-end-time" name="schedEndTime" type="time" required>
         </div>
         <div class="field">
+                  <div class="field">
           <label for="sched-start-date">تاریخ شروع دوره (اگر بازه‌ای است)</label>
-          <input id="sched-start-date" name="schedStartDate" type="text" inputmode="none" autocomplete="off" readonly>
+          <input id="sched-start-date" name="schedStartDate" type="text" inputmode="none" autocomplete="off" readonly placeholder="انتخاب تاریخ شروع">
         </div>
         <div class="field">
           <label for="sched-end-date">تاریخ پایان دوره (اگر بازه‌ای است)</label>
-          <input id="sched-end-date" name="schedEndDate" type="text" inputmode="none" autocomplete="off" readonly>
+          <input id="sched-end-date" name="schedEndDate" type="text" inputmode="none" autocomplete="off" readonly placeholder="انتخاب تاریخ پایان">
         </div>
+
         <div class="field full">
           <label for="sched-desc">توضیحات تکمیلی</label>
           <textarea id="sched-desc" name="schedDesc" maxlength="1000" placeholder="جزئیات بیشتر در صورت نیاز..."></textarea>
@@ -114,7 +116,7 @@ html,body,.app{background:#F3F5F7}
 
 </section>
 
-<section id="guide" class="view" aria-labelledby="guide-title"><h2 id="guide-title" class="section-title">راهنمای استفاده</h2><div class="card"><ol class="info-list"><li>در بخش «تنظیمات»، نام و نام خانوادگی خود را وارد و ذخیره کنید.</li><li>در صفحهٔ خانه، روی ثبت ورود یا خروج بزنید و کد متحرک روی مانیتور شرکت را اسکن کنید.</li><li>درخواست مرخصی، دورکاری یا پاره‌وقت را از دکمه‌های مربوطه ارسال کنید.</li><li>وضعیت درخواست‌ها را در بخش گزارش‌ها پیگیری کنید.</li></ol></div></section>
+<section id="guide" class="view" aria-labelledby="guide-title"><h2 id="guide-title" class="section-title">راهنمای استفاده</h2><div class="card"><ol class="info-list"><li>در بخش تنظیمات، نام و نام خانوادگی خود را وارد و ذخیره کنید.</li><li>در صفحهٔ خانه، روی ثبت ورود یا خروج بزنید و کد متحرک روی مانیتور شرکت را اسکن کنید.</li><li>برای برنامه یا کاری که خارج از شرکت انجام می‌دهید (مانند امور اداری، پزشک، دانشگاه یا امور شخصی)، از صفحه خانه دکمه «برنامه یا کار خارج از شرکت» را بزنید، نوع برنامه، تاریخ و ساعت را مشخص کنید، در صورت بازه‌ای بودن تاریخ شروع و پایان دوره را انتخاب کنید و مدرک مربوطه را بارگذاری و ارسال کنید.<li><li>درخواست مرخصی، دورکاری یا پاره‌وقت را از دکمه‌های مربوطه ارسال کنید.</li><li>وضعیت درخواست‌ها را در بخش گزارش‌ها پیگیری کنید.</li></ol></div></section>
 
 <section id="reports" class="view" aria-labelledby="reports-title"><h2 id="reports-title" class="section-title">گزارش‌ها</h2><div class="report-legend" aria-label="راهنمای وضعیت"><span class="legend-item"><i class="legend-dot legend-success"></i>موفق / تاییدشده</span><span class="legend-item"><i class="legend-dot legend-pending"></i>در انتظار تایید</span><span class="legend-item"><i class="legend-dot legend-error"></i>ناموفق / ردشده</span></div><div id="reports-list" class="report-list" aria-live="polite"></div></section>
 
