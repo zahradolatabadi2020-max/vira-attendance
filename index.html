@@ -134,6 +134,7 @@ html,body,.app{background:#F3F5F7}
 (()=>{'use strict';
 const WEBHOOK_URL='https://sherkat1407.app.n8n.cloud/webhook/e99fc5ff-ea9e-4b13-aa63-104883a29e4b';
 const LEAVE_STATUS_URL = 'https://sherkat1407.app.n8n.cloud/webhook/check-status';
+const SCHEDULE_STATUS_URL = 'https://sherkat1407.app.n8n.cloud/webhook/employee-schedule-status';
 const names={entry:'ثبت ورود',exit:'ثبت خروج'};
 let selectedAction=null, busy=false;
 const HISTORY_KEY='viraEventHistory.v1';
@@ -158,7 +159,11 @@ function leaveRecords(){return pruneHistory().filter(x=>x.requestId&&['pending',
 function setLeaveSyncNote(text,type='info'){const el=$('leave-sync-note');if(el)el.textContent=text}
 async function pollLeaveStatuses(){if(!LEAVE_STATUS_URL){setLeaveSyncNote('استعلام وضعیت مرخصی پیکربندی نشده است.');return}if(leavePollBusy||document.hidden)return;leavePollBusy=true;let changed=0,checked=0;try{for(const item of leaveRecords()){if(!item.requestId)continue;checked++;
 try{const url=new URL(LEAVE_STATUS_URL,window.location.href);url.searchParams.set('requestId',item.requestId);const response=await fetch(url.toString(),{method:'GET',headers:{'Accept':'application/json'},cache:'no-store'});if(!response.ok)continue;const raw=await response.json();const data=raw?.data??raw?.result??raw;if(!data||data.found===false||data.exists===false)continue;const status=normalizeLeaveStatus(data.status??data.leaveStatus);if(!status)continue;const current=readHistory().find(x=>x.requestId===item.requestId);if(!current)continue;const comment=data.managerComment??data.comment??current.managerComment??'';const decisionAt=data.decisionAt??data.decidedAt??data.updatedAt??null;if(status!==current.status||String(comment)!==String(current.managerComment??'')||(decisionAt&&decisionAt!==current.decisionAt)){updateLeaveStatus(item.requestId,status,comment,decisionAt);changed++}}catch(_){}}}finally{leavePollBusy=false}}
-function startLeavePolling(){if(!leavePollTimer)leavePollTimer=setInterval(pollLeaveStatuses,LEAVE_POLL_MS);pollLeaveStatuses()}
+function startLeavePolling(){if(!leavePollTimer)leavePollTimer=setInterval(()=>{pollLeaveStatuses();pollScheduleStatuses()},LEAVE_POLL_MS);pollLeaveStatuses();pollScheduleStatuses()}
+function normalizeScheduleStatus(v){const x=String(v??'').trim();const l=x.toLowerCase();if(/تایید|تأیید/.test(x)||['approved','approve','accepted','تایید شده','تأیید شده'].includes(l))return 'approved';if(/رد/.test(x)||['rejected','reject','declined','رد شده'].includes(l))return 'rejected';return 'pending'}
+let schedulePollBusy=false;
+async function pollScheduleStatuses(){if(schedulePollBusy||document.hidden||!SCHEDULE_STATUS_URL)return;schedulePollBusy=true;try{const records=pruneHistory().filter(x=>x.scheduleRequestId);for(const item of records){try{const person=readProfile();const url=new URL(SCHEDULE_STATUS_URL,window.location.href);url.searchParams.set('requestId',item.scheduleRequestId);url.searchParams.set('fullName',(person.firstName+' '+person.lastName).trim());url.searchParams.set('date',item.scheduleDate||'');const r=await fetch(url.toString(),{headers:{'Accept':'application/json'},cache:'no-store'});if(!r.ok)continue;const raw=await r.json();const data=raw?.data??raw;if(!data||data.found===false)continue;const st=normalizeScheduleStatus(data.status??data['وضعیت بررسی کارفرما']);const comment=data.managerComment??data.comment??data['نظر کارفرما']??'';const cur=readHistory().find(x=>x.id===item.id);if(cur&&(st!==cur.status||String(comment)!==String(cur.managerComment??'')))updateEventStatus(item.id,st,{managerComment:String(comment)});}catch(_){}}}finally{schedulePollBusy=false}}
+
 
 function reportStatusLabel(status){return status==='success'||status==='approved'?'موفق / تاییدشده':status==='pending'?'در انتظار تایید':status==='working'?'در حال بررسی':'ناموفق / ردشده'}
 function renderReports(){const list=$('reports-list');if(!list)return;const records=pruneHistory();if(!records.length){list.innerHTML='<div class="empty-state">در ماه جاری هنوز رویدادی ثبت نشده است.</div>';return}list.innerHTML=records.map(x=>{const details=[];if(x.detail&&x.detail!=='در انتظار پاسخ کارفرما')details.push(x.detail);
@@ -425,20 +430,19 @@ $('schedule-form').addEventListener('submit', async e => {
   const fd = new FormData(form);
   fd.append('fullName', (person.firstName + ' ' + person.lastName).trim());
   fd.append('firstName', person.firstName);
-   fd.append('lastName', person.lastName);
-  const scheduleRequestId = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random());
+  fd.append('lastName', person.lastName);
+  const scheduleRequestId = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random());
   fd.append('requestId', scheduleRequestId);
-
-
   const btn = $('schedule-submit');
   btn.disabled = true;
   try {
     const r = await fetch('https://sherkat1407.app.n8n.cloud/webhook/employee-schedule', { method: 'POST', body: fd });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     message($('schedule-status'), 'برنامه و مدرک با موفقیت ثبت شد و در انتظار بررسی کارفرما است.', 'success');
-       const schedDateVal = $('sched-date').value || $('sched-start-date').value || '';
-    addEvent('برنامه کارکنان ثبت شد', 'pending', { scheduleRequestId, scheduleDate: schedDateVal, detail: (($('sched-type') && $('sched-type').value) || '') + (schedDateVal ? ' · ' + schedDateVal : '') });
+    const schedDateVal = $('sched-date').value || $('sched-start-date').value || '';
+    const schedTypeVal = ($('sched-type') ? $('sched-type').value : '');
 
+    addEvent('برنامه کارکنان ثبت شد', 'pending', { scheduleRequestId, scheduleDate: schedDateVal, detail: (schedTypeVal + (schedDateVal ? ' · ' + schedDateVal : '')).trim() });
     form.reset();
   } catch (err) {
     message($('schedule-status'), err.message === 'Failed to fetch' ? 'ارسال انجام نشد؛ اتصال اینترنت را بررسی کنید.' : 'ثبت برنامه ناموفق بود: ' + err.message, 'error');
