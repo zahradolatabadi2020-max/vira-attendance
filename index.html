@@ -425,7 +425,10 @@ $('schedule-form').addEventListener('submit', async e => {
   const fd = new FormData(form);
   fd.append('fullName', (person.firstName + ' ' + person.lastName).trim());
   fd.append('firstName', person.firstName);
-  fd.append('lastName', person.lastName);
+   fd.append('lastName', person.lastName);
+  const scheduleRequestId = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random());
+  fd.append('requestId', scheduleRequestId);
+
 
   const btn = $('schedule-submit');
   btn.disabled = true;
@@ -433,7 +436,9 @@ $('schedule-form').addEventListener('submit', async e => {
     const r = await fetch('https://sherkat1407.app.n8n.cloud/webhook/employee-schedule', { method: 'POST', body: fd });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     message($('schedule-status'), 'برنامه و مدرک با موفقیت ثبت شد و در انتظار بررسی کارفرما است.', 'success');
-    addEvent('برنامه کارکنان ثبت شد', 'pending', { detail: $('sched-date').value || $('sched-day').value });
+       const schedDateVal = $('sched-date').value || $('sched-start-date').value || '';
+    addEvent('برنامه کارکنان ثبت شد', 'pending', { scheduleRequestId, scheduleDate: schedDateVal, detail: (($('sched-type') && $('sched-type').value) || '') + (schedDateVal ? ' · ' + schedDateVal : '') });
+
     form.reset();
   } catch (err) {
     message($('schedule-status'), err.message === 'Failed to fetch' ? 'ارسال انجام نشد؛ اتصال اینترنت را بررسی کنید.' : 'ثبت برنامه ناموفق بود: ' + err.message, 'error');
