@@ -51,7 +51,7 @@ html,body,.app{background:#F3F5F7}
     <form id="schedule-form">
       <div class="form-grid">
         <div class="field full">
-          <label for="sched-type">عنوان برتلمه یا دلیل عدم حضور </label>
+          <label for="sched-type">عنوان برنامه یا دلیل عدم حضور </label>
           <input id="sched-type" name="schedType" type="text" placeholder=" دلیل عدم حضور" required>
         </div>
         <div class="field">
@@ -71,13 +71,12 @@ html,body,.app{background:#F3F5F7}
           <input id="sched-end-time" name="schedEndTime" type="time" required>
         </div>
         <div class="field">
-                  <div class="field">
-          <label for="sched-start-date">تاریخ شروع دوره </label>
-          <input id="sched-start-date" name="schedStartDate" type="text" inputmode="none" autocomplete="off" readonly placeholder="انتخاب تاریخ شروع">
+          <label for="sched-start-date">تاریخ شروع دوره</label>
+          <input id="sched-start-date" name="startDate" type="text" inputmode="none" autocomplete="off" readonly placeholder="انتخاب تاریخ شروع">
         </div>
         <div class="field">
-          <label for="sched-end-date">تاریخ پایان دوره </label>
-          <input id="sched-end-date" name="schedEndDate" type="text" inputmode="none" autocomplete="off" readonly placeholder="انتخاب تاریخ پایان">
+          <label for="sched-end-date">تاریخ پایان دوره</label>
+          <input id="sched-end-date" name="endDate" type="text" inputmode="none" autocomplete="off" readonly placeholder="انتخاب تاریخ پایان">
         </div>
 
         <div class="field full">
@@ -405,7 +404,41 @@ $('leave-form').addEventListener('submit',async e=>{e.preventDefault();clearMess
     message($('leave-status'),err.message==='Failed to fetch'?'ارسال درخواست انجام نشد اتصال اینترنت را بررسی کنید.':'ارسال درخواست ناموفق بود: '+err.message,'error');
   }
 }
-finally{btn.disabled=false}})
+finally{btn.disabled=false}});
+
+$('schedule-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  clearMessage($('schedule-status'));
+  const person = readProfile();
+  if (!person.firstName || !person.lastName) {
+    message($('schedule-status'), 'برای ارسال برنامه، ابتدا در تنظیمات نام و نام خانوادگی را ذخیره کنید.', 'error');
+    view('settings');
+    return;
+  }
+  const form = $('schedule-form');
+  const file = $('sched-file').files[0];
+  if (!file) { message($('schedule-status'), 'بارگذاری مدرک اجباری است.', 'error'); return; }
+  if (file.size > 10 * 1024 * 1024) { message($('schedule-status'), 'حجم مدرک نباید بیشتر از ۱۰ مگابایت باشد.', 'error'); return; }
+  const sd = $('sched-start-date').value, ed = $('sched-end-date').value;
+  if (sd && ed && ed < sd) { message($('schedule-status'), 'تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.', 'error'); return; }
+
+  const fd = new FormData(form);
+  fd.append('fullName', (person.firstName + ' ' + person.lastName).trim());
+  fd.append('firstName', person.firstName);
+  fd.append('lastName', person.lastName);
+
+  const btn = $('schedule-submit');
+  btn.disabled = true;
+  try {
+    const r = await fetch('https://sherkat1407.app.n8n.cloud/webhook/employee-schedule', { method: 'POST', body: fd });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    message($('schedule-status'), 'برنامه و مدرک با موفقیت ثبت شد و در انتظار بررسی کارفرما است.', 'success');
+    addEvent('برنامه کارکنان ثبت شد', 'pending', { detail: $('sched-date').value || $('sched-day').value });
+    form.reset();
+  } catch (err) {
+    message($('schedule-status'), err.message === 'Failed to fetch' ? 'ارسال انجام نشد؛ اتصال اینترنت را بررسی کنید.' : 'ثبت برنامه ناموفق بود: ' + err.message, 'error');
+  } finally { btn.disabled = false; }
+});
 })();
 </script>
 
@@ -417,7 +450,7 @@ input[readonly][aria-haspopup="dialog"]{cursor:pointer}
 </style>
 
 <script>(()=>{'use strict';
-const fieldSelector='#request-date,#from-date,#to-date,input[data-jalali-date],input[name="fromDate"],input[name="toDate"],input[name="requestDate"]';
+const fieldSelector='#request-date,#from-date,#to-date,#sched-date,#sched-start-date,#sched-end-date,#schedule-specific-date,#schedule-start-date,#schedule-end-date,input[data-jalali-date],input[name="fromDate"],input[name="toDate"],input[name="requestDate"],input[name="specificDate"],input[name="startDate"],input[name="endDate"],input[name="schedDate"],input[name="schedStartDate"],input[name="schedEndDate"]';
 const months=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 const weeks=['ش','ی','د','س','چ','پ','ج'];
 const fmt=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric'});
