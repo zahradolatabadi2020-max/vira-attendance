@@ -132,9 +132,9 @@ html,body,.app{background:#F3F5F7}
 
 <script>
 (()=>{'use strict';
-const WEBHOOK_URL='https://sherkat1407.app.n8n.cloud/webhook/e99fc5ff-ea9e-4b13-aa63-104883a29e4b';
-const LEAVE_STATUS_URL = 'https://sherkat1407.app.n8n.cloud/webhook/check-status';
-const SCHEDULE_STATUS_URL = 'https://sherkat1407.app.n8n.cloud/webhook/employee-schedule-status';
+const WEBHOOK_URL='https://viravisco98.app.n8n.cloud/webhook/2e877ee4-c23f-45df-a14c-35a77cdc6029';
+const LEAVE_STATUS_URL = 'https://viravisco98.app.n8n.cloud/webhook/check-status';
+const SCHEDULE_STATUS_URL = 'https://viravisco98.app.n8n.cloud/webhook/employee-schedule-status';
 const names={entry:'ثبت ورود',exit:'ثبت خروج'};
 let selectedAction=null, busy=false;
 const HISTORY_KEY='viraEventHistory.v1';
@@ -436,7 +436,7 @@ $('schedule-form').addEventListener('submit', async e => {
   const btn = $('schedule-submit');
   btn.disabled = true;
   try {
-    const r = await fetch('https://sherkat1407.app.n8n.cloud/webhook/employee-schedule', { method: 'POST', body: fd });
+    const r = await fetch('https://viravisco98.app.n8n.cloud/webhook/employee-schedule', { method: 'POST', body: fd });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     message($('schedule-status'), 'برنامه و مدرک با موفقیت ثبت شد و در انتظار بررسی کارفرما است.', 'success');
     const schedDateVal = $('sched-date').value || $('sched-start-date').value || '';
